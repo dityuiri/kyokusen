@@ -282,7 +282,19 @@ async function draw() {
   const font = (w, s) => x.font = `${w} ${s}px ${F}`;
   const clip = (t, w) => { if (x.measureText(t).width <= w) return t; const c = [...t]; while (c.length && x.measureText(c.join('') + '…').width > w) c.pop(); return c.join('') + '…'; };
   const text = (t, px, py, w, s, col, o = {}) => { let z = s; for (font(o.w || 800, z); z > (o.min || s * .72) && x.measureText(t).width > w; font(o.w || 800, --z)); x.textAlign = o.a || 'left'; x.fillStyle = col; t = clip(t, w); x.fillText(t, px, py); return x.measureText(t).width; };
-  const lines = (t, w, s, max) => { font(800, s * .75); if (x.measureText(t).width <= w) return [t]; font(800, s); const out = ['']; for (const p of t.match(/[!-~]+\s*|[^!-~][、。！？」』）…ー〜]*/gu) || []) { if (out.at(-1) && x.measureText(out.at(-1) + p.trimEnd()).width > w) out.push(''); out[out.length - 1] += p; } if (out.length > max) { out[max - 1] = clip(out.slice(max - 1).join(''), w - s); out.length = max; } return out.map(l => l.trim()); };
+  // Titles break between words (the browser cuts katakana words too short, so those stay whole up to a ー), and get a little smaller before a word is split or one letter is left alone.
+  const wrap = (t, w) => {
+    const wide = q => x.measureText(q.trimEnd()).width > w, out = ['']; let split = false;
+    const words = []; for (const {segment: q} of new Intl.Segmenter('ja', {granularity: 'word'}).segment(t)) { const p = words.at(-1); if (p && (/^[、。！？!?,.」』）)\]…ー〜~♡☆\sぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(q) || /[（(「『\[]$/.test(p) || /[ァ-ヺ]$/.test(p) && /^[ァ-ヺ]/.test(q) || /[ァ-ヺー]$/.test(p) && /^[シジ]ョ/.test(q))) words[words.length - 1] += q; else words.push(q); }
+    for (const q of words) { if (wide(q)) split = true; for (const p of wide(q) ? q : [q]) { if (out.at(-1) && wide(out.at(-1) + p)) out.push(''); out[out.length - 1] += p; } }
+    return {l: out.map(q => q.trim()), split};
+  };
+  const fit = (t, w, s, max, min) => {
+    let first; s = Math.floor(s);
+    for (let z = s; z >= min; z--) { font(800, z); const {l, split} = wrap(t, w); if (l.length > max) continue; first ??= [l, z]; if (!split && (l.length === 1 || [...l.at(-1)].length > 2)) { if (z >= s * .66) return [l, z]; break; } }
+    if (first) return first;
+    font(800, min); const {l} = wrap(t, w); return [[...l.slice(0, max - 1), clip(l.slice(max - 1).join(''), w)], min];
+  };
   const rr = (px, py, w, h, r) => { x.beginPath(); x.roundRect(px, py, w, h, r); };
   const box = (px, py, w, h, r = 20, edge = C.line, fill = C.box) => { rr(px, py, w, h, r); x.fillStyle = fill; x.fill(); x.lineWidth = 2; x.strokeStyle = edge; x.stroke(); };
   const art = (i, px, py, z, r) => { x.save(); rr(px, py, z, z, r); x.clip(); const im = ims[i]; if (im) { const k = Math.min(im.width, im.height); x.drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, px, py, z, z); } else { x.fillStyle = C.line; x.fillRect(px, py, z, z); text(d.list[i].t[0], px + z / 2, py + z / 2, z, z / 2, C.sub, {a:'center'}); } x.restore(); };
@@ -291,20 +303,23 @@ async function draw() {
   const who = (s, px, cy, w, z, on = C.box) => { badge(s.g, px + z * .6, cy, z * .5); text(gName(s.g), px + z * 1.55, cy, w - z * 1.55, z, legible(G[s.g].color, on, dark), {w:700}); };
 
   const num = (k, px, py, r) => { rr(px, py, r * 2, r * 2, r * .5); x.fillStyle = k === 1 ? C.accent : C.tab; x.fill(); text(String(k), px + r, py + r + 1, r * 1.7, r * 1.3, k === 1 ? C.on : C.ti, {a:'center'}); };
+  const sub = (s, px, cy, w, z, on) => d.vs ? who(s, px, cy, w, z, on) : text(date(s), px, cy, w, z * .9, C.sub, {w:700});
+  // Title and group beside a jacket, as big as the height allows.
+  const block = (s, px, cy, w, h, most, on) => {
+    const [l, z] = fit(s.t, w, Math.min(most, (h - 20) / 3.3), 2, 20), g = Math.max(17, Math.min(most, (h - 20) / 3.3) * .74), lh = z * 1.22, y1 = cy - (l.length * lh + g * 1.35) / 2 + lh / 2;
+    l.forEach((t, i) => text(t, px, y1 + i * lh, w, z, C.ink)); sub(s, px, y1 + l.length * lh - lh / 2 + g * .85, w, g, on);
+  };
 
   // How much room everything takes, then the canvas height.
-  const big = n <= 10, m = Math.max(0, n - 3), headH = 176, foot = 52, tn = new Set(d.list.map(s => s.g)).size, tr = tn > 12 ? 2 : 1, tally = d.vs && !big ? tr * 60 + (tr - 1) * 8 : 0;
-  const cap = story ? 120 : 100, min = headH + GAP * 2 + foot + (tally ? tally + GAP : 0);
-  let cols = m > 5 ? 2 : 1, H = story ? 1920 : 1350, P = big ? 520 : 296;
+  const big = n <= 10, m = Math.max(0, n - 3), headH = 176, foot = 52, min = headH + GAP * 2 + foot;
   const top = story ? 90 : 0, low = story ? 130 : 0;
+  let H = story ? 1920 : 1350, P = big ? 520 : 400, cols = m > 5 ? 2 : 1;
   const roomFor = () => H - top - low - min - P - (m ? GAP + 20 : 0);
-  if (m && roomFor() / Math.ceil(m / cols) < 58) cols = 3;
-  const rows = Math.ceil(m / cols);
-  if (!story && big) H = Math.min(1350, min + P + (m ? GAP + 20 + rows * cap : 0));
-  if (!story && !big) H = Math.max(H, min + P + GAP + 20 + rows * 46);   // a long list gets a taller image, not tiny rows
+  if (m && roomFor() / Math.ceil(m / cols) < 70) { cols = 3; P = story ? 400 : 296; }
+  const rows = Math.ceil(m / cols), cap = story ? 160 : 118;
+  if (!story) H = big ? Math.min(1350, min + P + (m ? GAP + 20 + rows * cap : 0)) : Math.max(H, min + P + GAP + 20 + rows * 54);   // a long list gets a taller image, not tiny rows
   const rh = m ? Math.min(cap, roomFor() / rows) : 0;
-  let spare = H - top - low - min - P - (m ? GAP + 20 + rows * rh : 0);
-  if (spare > 0) { const add = Math.min(spare, big ? 200 : 110); P += add; spare -= add; }
+  P += Math.max(0, Math.min(200, roomFor() - rows * rh));
   cv.width = W; cv.height = H; cv.className = story ? 'tall' : '';
   x.textBaseline = 'middle'; x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
 
@@ -312,55 +327,46 @@ async function draw() {
   const name = S.share.name.trim(), rw = name ? 300 : 0;
   let hx = M;
   if (!d.vs) { badge(d.src[0], M + 50, top + 84, 46); hx = M + 124; }
-  text((S.year === 'all' ? '全期間' : `${S.year}年`) + (many ? `　${page * per + 1}〜${Math.min(page * per + per, d.list.length)}位` : ''), hx, top + 50, 600, 25, C.accent);
-  text(d.title, hx, top + 108, W - hx - M - rw, 54, C.ink, {min:28});
-  if (name) text(name, W - M, top + 112, rw - 20, 27, C.sub, {a:'right', w:700});
-  let y = top + headH + GAP + 4 + (story ? spare / 3 : 0);
+  text((S.year === 'all' ? '全期間' : `${S.year}年`) + (many ? `　${page * per + 1}〜${Math.min(page * per + per, d.list.length)}位` : ''), hx, top + 48, 600, 30, C.accent);
+  text(d.title, hx, top + 110, W - hx - M - rw, 58, C.ink, {min:28});
+  if (name) text(name, W - M, top + 112, rw - 20, 32, C.sub, {a:'right', w:700});
+  let y = top + headH + GAP + 4;
 
   // The images after the first
   if (page) {
     const part = d.list.slice(page * per, page * per + per), nr = per > 10 ? 8 : 5, nc = part.length > nr ? 2 : 1, y0 = top + headH + GAP + 4;
     const cw = (IW - (nc - 1) * GAP) / nc, ch = (H - low - foot - y0 - (nr - 1) * GAP) / nr;
     part.forEach((s, k) => {
-      const i = page * per + k, px = M + Math.floor(k / nr) * (cw + GAP), py = y0 + k % nr * (ch + GAP), z = Math.min(ch - 28, cw * .42), tx = px + 14 + z + 18, tw = cw - z - 48;
-      const l = lines(s.t, tw, 27, per > 10 ? 2 : 3), y1 = py + ch / 2 - (l.length * 35 + 30) / 2 + 17;
-      box(px, py, cw, ch, 20, rim(s), tint(s)); art(i, px + 14, py + (ch - z) / 2, z, 12); num(i + 1, px + 20, py + (ch - z) / 2 + 6, 22);
-      l.forEach((t, q) => text(t, tx, y1 + q * 35, tw, 27, C.ink));
-      if (d.vs) who(s, tx, y1 + l.length * 35 + 2, tw, 20, tint(s)); else text(date(s), tx, y1 + l.length * 35 + 2, tw, 19, C.sub, {w:700});
+      const i = page * per + k, px = M + Math.floor(k / nr) * (cw + GAP), py = y0 + k % nr * (ch + GAP), z = Math.min(ch - 24, cw * .36), tx = px + 12 + z + 16;
+      box(px, py, cw, ch, 20, rim(s), tint(s)); art(i, px + 12, py + (ch - z) / 2, z, 12); num(i + 1, px + 18, py + (ch - z) / 2 + 6, 24);
+      block(s, tx, py + ch / 2, px + cw - 14 - tx, ch, 38, tint(s));
     });
     return;
   }
 
   // Songs per group
   const by = Object.entries(d.list.reduce((o, s) => (o[s.g] = (o[s.g] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
-  if (tally) {
-    const inRow = Math.ceil(by.length / tr), w = IW / Math.max(inRow, 6), y1 = y;
-    by.forEach(([g, k], i) => { const px = M + i % inRow * w, y = y1 + Math.floor(i / inRow) * 68, slim = w < 100; rr(px, y, w - 8, 60, 30); x.fillStyle = C.box; x.fill(); x.lineWidth = 2; x.strokeStyle = G[g].color; x.stroke();
-      const r = slim ? 14 : 18; badge(g, px + (slim ? 21 : 30), y + 30, r); text(String(k), px + (slim ? 43 : 60), y + 30, w - (slim ? 50 : 72), slim ? 24 : 27, C.ink); });
-    y += tally + GAP;
-  }
-
   // 1, 2, 3
   const W1 = n === 1 ? IW : big ? 540 : 520, RX = M + W1 + GAP, RW = IW - W1 - GAP, s1 = d.list[0];
   box(M, y, W1, P, 24, rim(s1), tint(s1));
-  if (big) {
-    const z = Math.min(W1 - 40, P - 158), px = M + (W1 - z) / 2, l = lines(s1.t, W1 - 48, 36, 1);
-    art(0, px, y + 20, z, 16); num(1, px + 12, y + 32, 36);
-    text(l[0], M + W1 / 2, y + z + 58, W1 - 40, 38, C.ink, {a:'center'});
-    if (d.vs) { font(700, 25); const tw = Math.min(W1 - 100, x.measureText(gName(s1.g)).width + 39); who(s1, M + (W1 - tw) / 2, y + z + 108, tw + 6, 25, tint(s1)); } else text(date(s1), M + W1 / 2, y + z + 106, W1, 24, C.sub, {a:'center', w:700});
+  if (P >= 380) {   // jacket on top, title across the card
+    const z = Math.min(W1 - 40, P - 162), px = M + (W1 - z) / 2, mid = y + 16 + z + (P - 16 - z) / 2;
+    let [l, fs] = fit(s1.t, W1 - 40, 50, 1, 35); if (l[0] !== s1.t.trim()) [l, fs] = fit(s1.t, W1 - 40, 38, 2, 24);
+    const g = 34, lh = fs * 1.2, y1 = mid - (l.length * lh + g * 1.3) / 2 + lh / 2, gy = y1 + l.length * lh - lh / 2 + g * .8;
+    art(0, px, y + 16, z, 16); num(1, px + 12, y + 28, 38);
+    l.forEach((t, i) => text(t, M + W1 / 2, y1 + i * lh, W1 - 40, fs, C.ink, {a:'center'}));
+    if (d.vs) { font(700, g); const tw = Math.min(W1 - 60, x.measureText(gName(s1.g)).width + g * 1.55); who(s1, M + (W1 - tw) / 2, gy, tw + 4, g, tint(s1)); } else text(date(s1), M + W1 / 2, gy, W1, 28, C.sub, {a:'center', w:700});
   } else {
-    const z = Math.min(P - 36, 290), l = lines(s1.t, W1 - z - 54, 34, 3), tx = M + 18 + z + 20, y1 = y + P / 2 - (l.length * 44 + 40) / 2 + 22;
-    art(0, M + 18, y + (P - z) / 2, z, 16); num(1, M + 28, y + (P - z) / 2 + 10, 30);
-    l.forEach((t, i) => text(t, tx, y1 + i * 44, W1 - z - 54, 34, C.ink));
-    if (d.vs) who(s1, tx, y1 + l.length * 44 + 4, W1 - z - 54, 22, tint(s1)); else text(date(s1), tx, y1 + l.length * 44 + 4, W1 - z - 54, 21, C.sub, {w:700});
+    const z = P - 60, tx = M + 16 + z + 18;
+    art(0, M + 16, y + (P - z) / 2, z, 16); num(1, M + 26, y + (P - z) / 2 + 10, 32);
+    block(s1, tx, y + P / 2, M + W1 - 14 - tx, P, 46, tint(s1));
   }
   const split = big && d.vs && by.length > 1 && n > 3, two = Math.min(2, n - 1), dh = split ? 190 : 0;
   const bh = two ? (P - (two - 1) * GAP - (split ? dh + GAP : 0)) / two : 0;
   for (let i = 1; i <= two; i++) {
-    const by0 = y + (i - 1) * (bh + GAP), z = Math.min(bh - 28, RW * .42), s = d.list[i], l = lines(s.t, RW - z - 46, big ? 26 : 24, 2), tx = RX + 14 + z + 18, y1 = by0 + bh / 2 - (l.length * 34 + 30) / 2 + 17;
-    box(RX, by0, RW, bh, 20, rim(s), tint(s)); art(i, RX + 14, by0 + (bh - z) / 2, z, 12); num(i + 1, RX + 20, by0 + (bh - z) / 2 + 6, 19);
-    l.forEach((t, k) => text(t, tx, y1 + k * 34, RW - z - 46, big ? 26 : 24, C.ink));
-    if (d.vs) who(s, tx, y1 + l.length * 34 + 2, RW - z - 46, 19, tint(s)); else text(date(s), tx, y1 + l.length * 34 + 2, RW - z - 46, 18, C.sub, {w:700});
+    const by0 = y + (i - 1) * (bh + GAP), z = Math.min(bh - 24, RW * .36), s = d.list[i], tx = RX + 12 + z + 16;
+    box(RX, by0, RW, bh, 20, rim(s), tint(s)); art(i, RX + 12, by0 + (bh - z) / 2, z, 12); num(i + 1, RX + 18, by0 + (bh - z) / 2 + 6, 22);
+    block(s, tx, by0 + bh / 2, RX + RW - 12 - tx, bh, 38, tint(s));
   }
   if (split) {   // songs per group, as one bar
     const dy = y + P - dh, bw = RW - 36; let bx = RX + 18; box(RX, dy, RW, dh); x.save(); rr(bx, dy + 20, bw, 30, 10); x.clip();
@@ -377,12 +383,12 @@ async function draw() {
     const cw = (IW - 24) / cols;
     for (let i = 3; i < n; i++) {
       const c = Math.floor((i - 3) / rows), k = (i - 3) % rows, px = M + 12 + c * cw, cy = y + 10 + k * rh + rh / 2, s = d.list[i];
-      const nw = cols === 3 ? 42 : 58, z = rh - (rh > 70 ? 16 : 8), fs = Math.min(cols === 3 ? 21 : 26, rh * .36), tx = px + nw + z + 12, tw = cw - nw - z - 24;
+      const nw = cols === 3 ? 44 : 64, z = rh - (rh > 70 ? 16 : 8), tx = px + nw + z + 12, tw = cw - nw - z - 20;
       if (k) { x.fillStyle = C.line; x.fillRect(px + 6, cy - rh / 2, cw - 12, 1.5); }
-      text(String(i + 1), px + nw / 2, cy + 1, nw, Math.min(28, rh * .42), C.ink, {a:'center'});
+      text(String(i + 1), px + nw / 2, cy + 1, nw - 8, Math.min(34, rh * .46), C.ink, {a:'center'});
       art(i, px + nw, cy - z / 2, z, z * .16);
-      if (d.vs) { text(s.t, tx, cy - rh * .18, tw, fs, C.ink, {min: fs * .6}); who(s, tx, cy + rh * .22, tw, Math.max(14, fs * .7)); }
-      else text(s.t, tx, cy, tw, fs, C.ink);
+      if (rh >= 90) block(s, tx, cy, tw, rh, 36, C.box);
+      else { text(s.t, tx, cy - rh * .2, tw, rh * .43, C.ink, {min: rh * .26}); sub(s, tx, cy + rh * .25, tw, rh * .33, C.box); }
     }
   }
   }
