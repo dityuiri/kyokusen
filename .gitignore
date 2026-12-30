@@ -1,0 +1,7 @@
+# Songs, jackets and rankings stay on this computer: the artwork belongs to the artists.
+data/
+docs/mock-data.js
+.venv/
+__pycache__/
+.idea/
+.claude/

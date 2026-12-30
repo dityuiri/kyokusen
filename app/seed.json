@@ -1,0 +1,16 @@
+[
+  {"slug": "aoao", "name": "AOAO", "color": "#03a9f4", "icon": "1798607635367002113/vFlvSQoB", "apple": [], "page": "aoao_music"},
+  {"slug": "myojou", "name": "myojou", "color": "#607d8b", "icon": "2009943735443042313/FQ9lFebA", "apple": [], "page": "?id=1078390"},
+  {"slug": "stainy", "name": "STAiNY", "color": "#3f51b5", "icon": "1568272218974724096/ilzuowRj", "apple": [1560619631, 6812948043], "page": "?id=1135445"},
+  {"slug": "utage", "name": "UtaGe!", "color": "#9c27b0", "icon": "2128429304853995521/4nP_VNcH", "apple": [], "page": "UtaGe!"},
+  {"slug": "palepare", "name": "Palette Parade", "color": "#e91e63", "icon": "1425043421689831429/IqTixwBV", "apple": [], "page": "Palette-Parade"},
+  {"slug": "comiqon", "name": "こみっきゅおん！", "color": "#e91e63", "icon": "1917931384410447872/-zqlZYyc", "apple": [1646206627, 1750621383], "page": null},
+  {"slug": "hzme", "name": "HzMe", "color": "#3f51b5", "icon": "2043638644704256000/jip79IUd", "apple": [], "page": "HzMe"},
+  {"slug": "harunishion", "name": "ハルニシオン", "color": "#9c27b0", "icon": "1875228379206889473/IMMTWlOG", "apple": [1794501060], "page": null},
+  {"slug": "namikeshi", "name": "なみだ色の消しごむ", "color": "#f44336", "icon": "1789125158902607872/IakTUA70", "apple": [1712253850], "page": null},
+  {"slug": "akaneclub", "name": "AKANECLUB.", "color": "#f44336", "icon": "2064665880471228416/wj3jpoY6", "apple": [], "page": "AKANECLUB"},
+  {"slug": "hibana", "name": "HIBANA", "color": "#f44336", "icon": "2108529618366115840/TkATNb3I", "apple": [1773244852], "page": "HBN_187"},
+  {"slug": "dmrc", "name": "ドラマチックレコード", "color": "#9c27b0", "icon": "2007059398410293248/7gm5tbAQ", "apple": [], "page": "dramaticrecord"},
+  {"slug": "inuwasi", "name": "INUWASI", "color": "#8bc34a", "icon": "2105107021687373824/hz67DWxG", "apple": [], "page": "INUWASI"},
+  {"slug": "orchestra", "name": "THE ORCHESTRA TOKYO", "color": "#607d8b", "icon": "1351398070563401730/lsOiinnB", "apple": [1550905739], "page": null}
+]

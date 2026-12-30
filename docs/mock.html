@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>キョクセン（モック）</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap">
+<style>
+/* Direction: the 推し事 side of おしごと. Deep indigo, rounded type, one mint for the thing to press or the song at number 1.
+   Everything else that is coloured belongs to a group: a flat tint of its own colour, never a gradient. */
+:root{color-scheme:dark;--accent:#7ce8c8;--accent-hover:#a9f3de;--bg:#15122b;--card:#1e1940;--hover:#2c2557;--line:#2f2958;--edge:#7a72ad;--ink:#f4f1ff;--muted:#a9a3c9;--bad:#ff9d9d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "M PLUS Rounded 1c","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,summary,label:has(input[type=checkbox]){cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1{font-size:22px;font-weight:800;line-height:1.35;display:flex;align-items:center;gap:10px}
+h2{font-size:16px;font-weight:800}
+.muted{color:var(--muted)}.small{font-size:13px}
+svg.i{width:1em;height:1em;fill:currentColor;display:block;flex:none}
+img,.ph{display:block;background:var(--line);object-fit:cover}
+.ph{display:grid;place-items:center;color:var(--muted);font-weight:800}
+.gi{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gc);background:var(--gc);overflow:hidden}
+.gi img{width:100%;height:100%}.gi.s{width:18px;height:18px;box-shadow:0 0 0 1px var(--card),0 0 0 2.5px var(--gc)}
+.gn{display:inline-flex;align-items:center;gap:8px;min-width:0}
+
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;padding:0 20px;display:flex;align-items:center;gap:28px;min-height:64px}
+.brand{font-size:23px;font-weight:800;color:var(--accent);white-space:nowrap}
+nav{display:flex;align-self:stretch;gap:4px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-top:3px solid transparent;padding:0 14px;color:var(--muted);font-weight:700;display:flex;gap:8px;align-items:center}
+nav button:hover{color:var(--ink)}
+nav button[aria-current]{color:var(--ink);border-bottom-color:var(--accent)}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.right label{color:var(--muted)}
+select,input[type=text]{height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);padding:0 10px;color:var(--ink)}
+.lang{background:none;border:0;min-height:44px;padding:0 8px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+main{max-width:1280px;margin:0 auto;padding:20px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+
+.btn{background:var(--card);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 16px;font-size:14px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--accent);background:var(--hover)}
+.btn:active:not(:disabled),.ic:active:not(:disabled){transform:translateY(1px)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.btn.main:hover:not(:disabled){background:var(--accent-hover)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.ic{width:36px;height:40px;flex:none;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.ic:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.ic.on{background:var(--accent);color:var(--bg)}
+.vsb{border:1px solid var(--edge);background:var(--card);border-radius:999px;min-height:28px;padding:0 9px;font-size:12px;font-weight:800;color:var(--muted);align-self:center;margin:0 4px;position:relative}
+.vsb::after{content:"";position:absolute;inset:-8px -3px}
+.vsb[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.vsb[aria-pressed=false]{text-decoration:line-through}
+.vsb:hover{border-color:var(--ink)}
+
+/* 順位 */
+.rank{display:grid;grid-template-columns:240px minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.groups{padding:8px;position:sticky;top:80px;max-height:calc(100vh - 96px);display:flex;flex-direction:column}
+.groups ul{overflow-y:auto;min-height:0}
+.groups li button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:6px 10px;border-radius:10px;min-height:48px}
+.groups li button:hover{background:var(--bg)}
+.groups li button[aria-current]{background:var(--hover);box-shadow:inset 0 0 0 1px var(--accent)}
+.groups b{display:block;line-height:1.3;font-size:14px}
+.groups .small{font-size:12px}
+.groups .btn{margin-top:8px;width:100%}
+.pane{padding:14px 16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);background:var(--card)}
+.row:first-child{border:0}
+.row .n{width:34px;text-align:center;font-size:21px;font-weight:800;flex:none;font-variant-numeric:tabular-nums}
+.row.first .n{font-size:34px;color:var(--accent)}
+.row img,.row .ph{width:46px;height:46px;border-radius:8px;flex:none}
+.row.first img,.row.first .ph{width:76px;height:76px}
+.row .gi img{width:100%;height:100%;border-radius:0}
+.row .t{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.row .t b{display:block}.row .t .gn{margin-top:4px;padding-left:3px}
+.row.first .t b{font-size:17px}
+.row .acts{display:flex}
+.row[draggable=true]{cursor:grab}
+.row.over,.groups li.over{box-shadow:0 -3px 0 var(--accent)}
+.row.after,.groups li.after{box-shadow:0 3px 0 var(--accent)}
+.row.drag,.groups li.drag{opacity:.4}
+.blank{padding:26px 20px}
+.dash{border:1px dashed var(--edge);border-radius:12px}
+.blank p{color:var(--muted);margin-top:4px}.blank .btn{margin-top:14px}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 12px}
+.tile .add{display:block;width:100%;border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.tile .art{display:block;position:relative;margin-bottom:6px}
+.tile img,.tile .ph{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+.tile .art span{position:absolute;left:6px;bottom:6px;background:var(--accent);color:var(--bg);font-weight:800;font-size:15px;min-width:34px;text-align:center;padding:2px 9px;border-radius:999px;opacity:0}
+.tile .add:hover .art span,.tile .add:focus-visible .art span{opacity:1}
+.tile .acts{display:flex;margin-left:-8px}
+details{margin-top:18px;border-top:1px solid var(--line)}
+summary{padding:12px 0;font-weight:800;min-height:48px}
+.kind{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:4px 4px 4px 12px;background:var(--bg);border-radius:10px;font-weight:700;font-size:13.5px}
+
+/* VS */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start;margin-top:14px}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:hidden;position:relative}
+.side{display:flex;flex-direction:column;align-items:center;padding:26px 22px 14px;text-align:center;background:color-mix(in srgb,var(--gc) 24%,var(--card));transition:opacity .16s}
+.side.r{box-shadow:-1px 0 0 var(--bg),inset 1px 0 0 var(--bg)}
+.side.lost{opacity:.3}
+.pick{border:0;background:none;padding:0;width:100%;flex:1;display:flex;flex-direction:column;align-items:center}
+.pick>img,.pick>.ph{width:min(100%,300px);height:auto;aspect-ratio:1;border-radius:10px;transition:transform .16s}
+.pick:hover>img{transform:translateY(-4px)}
+.pick .gn{margin-top:18px;font-weight:700;font-size:14px}
+.pick .tt{font-size:22px;font-weight:800;line-height:1.35;overflow-wrap:anywhere;margin:6px 0 14px}
+.side .go{margin-top:auto;background:var(--accent);color:var(--bg);border-radius:10px;min-height:44px;padding:10px 26px;font-weight:800}
+.pick:hover .go{background:var(--accent-hover)}
+.side .play{margin-top:6px;background:none;border:0;min-height:44px;padding:0 14px;display:inline-flex;gap:8px;align-items:center;font-weight:700}
+button.play:hover{text-decoration:underline}
+.mark{position:absolute;left:50%;top:26px;translate:-50% 0;background:var(--ink);color:var(--bg);font-weight:800;font-size:16px;padding:5px 15px;border-radius:999px}
+.under{display:flex;gap:6px 14px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.set{margin-top:16px;padding:14px 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;gap:8px;align-items:center;min-height:40px;border:1px solid var(--edge);border-radius:999px;padding:0 14px 0 8px;font-size:13px;font-weight:700;background:var(--card);color:var(--muted)}
+.chip .gi{width:24px;height:24px;opacity:.5}
+.chip[aria-pressed=true]{border-color:var(--accent);background:var(--hover);color:var(--ink)}
+.chip[aria-pressed=true] .gi{opacity:1}
+.chip:hover:not(:disabled){border-color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--accent)}
+.slot .n{color:var(--muted)}
+.sofar{padding:14px 16px;max-height:640px;overflow-y:auto}
+.done{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* 画像 */
+.share{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.prev{padding:16px}
+canvas{width:100%;height:auto;display:block;border-radius:8px}
+canvas.tall{max-width:380px;margin:auto}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cap{text-align:center;font-size:12.5px;color:var(--muted);margin-top:8px}
+.field{margin-bottom:16px}
+.field>label,.field>.lb{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
+.field select,.field input,.field textarea{width:100%}
+textarea{border:1px solid var(--edge);border-radius:10px;padding:10px 12px;resize:vertical;background:var(--bg);line-height:1.6}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:var(--card);max-width:100%}
+.seg button{border:0;background:none;min-height:42px;padding:0 15px;border-right:1px solid var(--line);font-size:14px;font-weight:700;color:var(--muted)}
+.seg button:last-child{border:0}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--hover);color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.seg button:focus-visible{outline-offset:-3px}
+.cnt.bad{color:var(--bad);font-weight:700}
+
+#msg.bad{color:var(--bad)}
+.swatch{display:flex;gap:10px;align-items:center}.swatch input{width:64px;height:44px;padding:4px;border:1px solid var(--edge);border-radius:10px;background:var(--card);cursor:pointer}
+.btn.danger{color:var(--bad);border-color:var(--bad);margin-right:auto}.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+.boot{max-width:560px;margin:40px auto}
+dialog{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:22px;width:min(480px,calc(100vw - 32px));color:var(--ink)}
+dialog::backdrop{background:#0b0918cc}
+dialog input{width:100%;margin:4px 0 6px}
+dialog form>div{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;z-index:9;max-width:calc(100vw - 32px)}
+#toast:empty{display:none}
+
+@media(max-width:1080px){
+ .rank{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .groups{position:static;grid-column:1/-1;max-height:none;flex-flow:row wrap;gap:0 8px}.groups ul{width:100%}
+ .groups ul{display:flex;gap:4px;overflow-x:auto;padding:2px}.groups li{flex:none}.groups li button{padding-right:14px}
+ .groups li.over{box-shadow:-3px 0 0 var(--accent)}.groups li.after{box-shadow:3px 0 0 var(--accent)}
+ .groups .btn{width:auto}
+ .vs{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+ header{padding:0 14px;min-height:56px}.brand{font-size:19px}
+ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:6;height:60px;padding-bottom:env(safe-area-inset-bottom)}
+ nav button{flex:1;flex-direction:column;justify-content:center;gap:3px;font-size:12px;color:var(--muted);border-bottom:0}
+ nav button:hover{color:var(--ink)}
+ nav button[aria-current]{color:var(--ink);border-top-color:var(--accent)}
+ .right label{display:none}
+ main{padding:12px 12px 100px}
+ .rank,.share{grid-template-columns:minmax(0,1fr);gap:12px}
+ .rank .row{flex-wrap:wrap}.rank .row .t{flex-basis:50%}.rank .row .acts{width:100%;justify-content:flex-end;margin-top:-4px}
+ .ic{width:44px;height:44px}
+ .pool{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+ .side{padding:48px 10px 8px}.mark{top:9px}
+ .pick .tt{font-size:17px}.pick .gn{font-size:13px;margin-top:12px}.side .go{padding:10px 16px}
+ .seg button{padding:0 11px}#toast{bottom:76px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.note{background:var(--card);color:var(--muted);font-size:12.5px;padding:6px 20px;display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+.note button{background:none;border:0;min-height:32px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+@media (max-width:700px){.note{padding:4px 14px}}
+</style>
+</head>
+<body>
+<div class="note" id="note"></div>
+<header id="top"></header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="mock-icons.js"></script>
+<script src="mock-data.js"></script>
+<script>
+const D = window.MOCK_DATA;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const icon = n => `<svg class="i" viewBox="${ICONS[n][0]}" aria-hidden="true"><path d="${ICONS[n][1]}"/></svg>`;
+const L = (en, ja) => S.lang === 'ja' ? ja : en;
+
+/* ---------- data ---------- */
+const songs = D ? D.songs : [], groups = D ? D.groups : [];
+const byId = Object.fromEntries(songs.map(s => [s.id, s]));
+const gName = slug => groups.find(g => g.slug === slug).name;
+const years = [...new Set(songs.map(s => s.d.slice(0, 4)))].sort().reverse();
+const norm = s => s.normalize('NFKC').toLowerCase().replace(/[\s!?・,、。.'’"~〜～\-_/()\[\]【】☆★♡♥♪]/g, '');
+
+// Why a song is left out by default: [kind, year it first came out when it is an older song].
+const KINDS = {
+  inst: ['Instrumental or karaoke', 'インスト・カラオケ'], remix: ['Remix', 'リミックス'], ver: ['Another version', '別バージョン'],
+  old: ['Out before this year', '初出が前の年'], same: ['Same title', '同じ曲'], ost: ['Soundtrack', 'サントラ'], tv: ['TV size', 'TVサイズ'],
+  mv: ['Music video', 'MV'], me: ['Left out by you', '自分で外した曲'],
+};
+const auto = {};
+{
+  const seen = {}, base = t => norm(t.replace(/[(（\[][^)）\]]*ver[^)）\]]*[)）\]]/i, ''));
+  for (const s of songs) {
+    const n = (s.rel + ' ' + s.t).toLowerCase(), k = s.g + '|' + norm(s.t), b = s.g + '|' + base(s.t);
+    // An MV stays in when it is the only entry for that song.
+    if (s.type === 'music_video' && songs.some(o => o.g === s.g && o.type !== 'music_video' && norm(o.t) === norm(s.t))) auto[s.id] = ['mv'];
+    else if (/instrumental|\binst\b|off ?vocal|karaoke|カラオケ|からおけ/.test(n)) auto[s.id] = ['inst'];
+    else if (/remix|リミックス/.test(n)) auto[s.id] = ['remix'];
+    else if (/tv ?size|tvサイズ/.test(n)) auto[s.id] = ['tv'];
+    else if (/soundtrack|サウンドトラック|サントラ/.test(n)) auto[s.id] = ['ost'];
+    else if (seen[k]) auto[s.id] = seen[k].d.slice(0, 4) < s.d.slice(0, 4) ? ['old', seen[k].d.slice(0, 4)] : ['same'];
+    else if (b !== k && seen[b]) auto[s.id] = ['ver', seen[b].d.slice(0, 4)];
+    else seen[k] = s;
+  }
+}
+const kindOf = id => S.over[id] === 'out' ? 'me' : auto[id][0];
+
+/* ---------- state ---------- */
+const KEY = 'oshikyoku-mock-2';
+const fresh = () => ({lang:'ja', view:'rank', year:'2026', group:groups[0]?.slug, over:{}, vsOn:{}, by:{}, order:[],
+  share:{src:'vs', n:10, size:'post', theme:'dark', title:null, name:'', pages:'ten'}});
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+function Y() { return S.by[S.year] ??= {rank:{}, vs:{off:[], n:10, answers:[]}}; }
+const isOut = id => S.over[id] ? S.over[id] === 'out' : !!auto[id];
+const inYear = slug => songs.filter(s => s.g === slug && (S.year === 'all' || s.d.startsWith(S.year)));
+// Every ranked song can sit out of VS. Versions added back start that way.
+const inVS = id => S.vsOn[id] ?? !auto[id];
+const rankOf = slug => (Y().rank[slug] || []).filter(id => byId[id] && !isOut(id));
+function sample() {
+  for (const g of groups) S.by[S.year] = {...Y(), rank:{...Y().rank, [g.slug]: inYear(g.slug).filter(s => !isOut(s.id)).slice(0, 5).map(s => s.id)}};
+}
+
+if (!S) { S = fresh(); sample(); }
+
+/* ---------- VS: merge the group rankings, asking only what is not already known ---------- */
+// A group's songs for VS: its ranking without the group-only ones, down to the chosen place.
+const vsSongs = g => rankOf(g).filter(inVS).slice(0, Y().vs.per || undefined);
+// Lanes follow the order groups were added, so sorting the list by hand never brings up new matchups.
+function runVS() {
+  const v = Y().vs, lanes = Object.keys(G).filter(g => !v.off.includes(g)).map(vsSongs).filter(l => l.length);
+  const lane = {}, pos = {}, wins = {};
+  lanes.forEach((l, i) => l.forEach((id, p) => { lane[id] = i; pos[id] = p; }));
+  const beats = (a, b, seen = new Set()) => {
+    if (lane[a] === lane[b]) return pos[a] < pos[b];
+    if (seen.has(a)) return false;
+    seen.add(a);
+    const l = lanes[lane[a]];
+    for (let p = pos[a]; p < l.length; p++)
+      for (const x of wins[l[p]] || []) if (x === b || beats(x, b, seen)) return true;
+    return false;
+  };
+  for (const [w, l] of v.answers)
+    if (w in lane && l in lane && !beats(l, w)) (wins[w] ??= []).push(l);
+  const total = lanes.reduce((n, l) => n + l.length, 0), size = Math.min(v.n || total, total);
+  const at = lanes.map(() => 0), placed = [];
+  let ask = null;
+  const best = (lo, hi) => {
+    if (hi - lo === 1) return lanes[lo][at[lo]];
+    const m = (lo + hi) >> 1, a = best(lo, m); if (ask) return;
+    const b = best(m, hi); if (ask) return;
+    if (!a || !b) return a || b;
+    if (beats(a, b)) return a;
+    if (beats(b, a)) return b;
+    ask = [a, b];
+  };
+  while (placed.length < size) {
+    const w = best(0, lanes.length);
+    if (ask) break;
+    placed.push(w); at[lane[w]]++;
+  }
+  // Picks about songs that are out of VS right now stay saved but do nothing, so undo skips them.
+  const last = v.answers.findLastIndex(([w, l]) => w in lane && l in lane);
+  return {placed, ask, size, total, last, lanes: lanes.length};
+}
+
+/* ---------- pieces ---------- */
+const pic = (src, letter = '') => D.images[src]
+  ? `<img src="${D.images[src]}" alt="" width="420" height="420" draggable="false">` : `<span class="ph" aria-hidden="true">${esc(letter.slice(0, 1))}</span>`;
+const jacket = s => pic(s.j, s.t);
+const G = Object.fromEntries(groups.map(g => [g.slug, g]));
+const gi = (slug, c = '') => `<span class="gi ${c}" style="--gc:${G[slug].color}">${D.images[G[slug].img] ? `<img src="${D.images[G[slug].img]}" alt="" width="60" height="60" draggable="false">` : ''}</span>`;
+const gn = (slug, c = 's') => `<span class="gn">${gi(slug, c)}${esc(gName(slug))}</span>`;
+const h1 = t => `<h1>${t}</h1>`;
+const act = (a, id, ic, label, cls = '', dis = false) =>
+  `<button class="ic ${cls}" data-a="${a}" data-id="${esc(id)}" aria-label="${esc(label)}" title="${esc(label)}" ${dis ? 'disabled' : ''}>${icon(ic)}</button>`;
+const playBtn = s => !s.p ? '' : act('play', s.id, playing === s.id ? 'pause' : 'play',
+  playing === s.id ? L('Pause ' + s.t, s.t + 'を停止') : L('Preview ' + s.t, s.t + 'を試聴'), playing === s.id ? 'on' : '');
+const date = s => s.d.replaceAll('-', '/');
+const row = (s, i, sub, acts = '', attrs = '') => `<li class="row ${i === 0 ? 'first' : ''}" ${attrs}>
+  ${i == null ? '' : `<span class="n">${i + 1}</span>`}${jacket(s)}
+  <div class="t"><b>${esc(s.t)}</b><span class="small muted">${sub}</span></div><div class="acts">${acts}</div></li>`;
+const yearName = () => S.year === 'all' ? L('all years', '全期間') : L(S.year, S.year + '年');
+const seg = (a, vals, cur, label) => `<span class="seg" role="group" aria-label="${label}">${vals.map(([v, t]) => `<button data-a="${a}" data-id="${v}" aria-pressed="${String(cur) === String(v)}">${t}</button>`).join('')}</span>`;
+
+/* ---------- views ---------- */
+function vRank() {
+  const g = G[S.group], all = inYear(g.slug), rk = rankOf(g.slug);
+  const pool = all.filter(s => !isOut(s.id) && !rk.includes(s.id)), out = all.filter(s => isOut(s.id));
+  const side = `<section class="groups card" aria-label="${L('Groups', 'グループ')}"><ul>${groups.map(x => {
+    const can = inYear(x.slug).filter(s => !isOut(s.id)).length, r = rankOf(x.slug).length;
+    return `<li draggable="true" data-drag="${esc(x.slug)}" data-list="groups" title="${L('Drag to reorder (or Alt + ↑ ↓)', 'ドラッグで並べ替え（Alt + ↑ ↓でも可）')}"><button data-a="group" data-id="${esc(x.slug)}" ${x.slug === g.slug ? 'aria-current="true"' : ''}>${gi(x.slug)}
+      <span><b>${esc(x.name)}</b><span class="small muted">${can ? L(`${r} of ${can} ranked`, `${can}曲中 ${r}曲`) : L('No songs', '曲なし')}</span></span></button></li>`;
+  }).join('')}</ul><button class="btn" data-a="addgroup">${icon('plus')}${L('Add a group', 'グループを追加')}</button></section>`;
+  if (!all.length) return `<div class="rank">${side}<div class="card blank" style="grid-column:auto/span 2"><h2>${L(`${esc(g.name)} has no ${S.year} songs`, `${esc(g.name)}の${S.year}年の曲はありません`)}</h2>
+    <p>${L('Last updated ' + D.scanned + '.', '最終更新は' + D.scanned.replaceAll('-', '/') + 'です。')}</p><button class="btn" data-a="allyears">${L('Show all years', '全期間を表示')}</button></div></div>`;
+  const kinds = Object.keys(KINDS).map(k => [k, out.filter(s => kindOf(s.id) === k)]).filter(x => x[1].length);
+  return `<div class="rank">${side}
+  <section class="card pane"><div class="head"><h1>${gi(g.slug)}<span style="margin-left:2px">${esc(g.name)}</span></h1>${rk.length ? `<button class="btn sm" data-a="clear">${L('Clear', '順位を消す')}</button>` : ''}</div>
+  ${rk.length ? `<ol>${rk.map((id, i) => { const s = byId[id], on = inVS(id); return row(s, i, date(s) + (on ? '' : L(' ・ Group only', ' ・ グループ内のみ')),
+      `<button class="vsb" data-a="vsb" data-id="${id}" aria-pressed="${on}" aria-label="${esc(L(`Use ${s.t} in VS`, `${s.t}をVSに出す`))}" title="${on ? L('In VS. Press to keep it in this group only', 'VSに出ます。押すとグループ内だけに') : L('Not in VS. Press to add it', 'VSに出ません。押すと出ます')}">VS</button>`
+      + playBtn(s) + act('up', id, 'arrow-up', L(`Move ${s.t} up`, s.t + 'を上へ'), '', !i) + act('down', id, 'arrow-down', L(`Move ${s.t} down`, s.t + 'を下へ'), '', i === rk.length - 1) + act('unrank', id, 'xmark', L(`Unrank ${s.t}`, s.t + 'を順位から外す')),
+      `draggable="true" data-drag="${id}"`); }).join('')}</ol>`
+    : `<div class="blank dash"><h2>${L('Start with your number 1', 'まず1位の曲から')}</h2><p>${L('Press songs in the order you like them: 1, 2, 3. You can move them later.', '好きな順に曲を押すと、1位、2位と並びます。あとで入れ替えできます。')}</p></div>`}
+  </section>
+  <section class="card pane"><div class="head"><h2>${pool.length ? L(`Not ranked yet: ${pool.length}`, `まだ順位なし：${pool.length}曲`) : L('All songs ranked', '全曲に順位がつきました')}</h2></div>
+  <ul class="pool">${pool.map(s => `<li class="tile"><button class="add" data-a="add" data-id="${s.id}" aria-label="${esc(L(`Make ${s.t} number ${rk.length + 1}`, `${s.t}を${rk.length + 1}位にする`))}"><span class="art">${jacket(s)}<span>${L('No. ' + (rk.length + 1), rk.length + 1 + '位')}</span></span>${esc(s.t)}</button>
+    <div class="acts">${playBtn(s)}${act('out', s.id, 'ban', L('Leave out ' + s.t, s.t + 'を外す'))}</div></li>`).join('')}</ul>
+  ${out.length ? `<details ${open.out ? 'open' : ''} data-d="out"><summary>${L(`Left out: ${out.length}`, `外した曲：${out.length}曲`)}</summary>
+    <p class="small muted">${L('Added songs join this group\'s ranking only. Press VS on the song to use it there too.', '追加した曲は、まずグループ内の順位だけに入ります。曲の「VS」を押すとVSにも出ます。')}</p>
+    ${kinds.map(([k, l]) => `<div class="kind"><span>${L(...KINDS[k])}：${l.length}</span>${l.length > 1 ? `<button class="btn sm" data-a="inall" data-id="${k}">${L('Add all', 'すべて追加')}</button>` : ''}</div>
+      <ul>${l.map(s => row(s, null, date(s) + (auto[s.id]?.[1] && kindOf(s.id) !== 'me' ? L(` ・ first out ${auto[s.id][1]}`, ` ・ 初出${auto[s.id][1]}年`) : ''),
+        playBtn(s) + `<button class="btn sm" data-a="in" data-id="${s.id}" aria-label="${esc(L('Add ' + s.t, s.t + 'を追加'))}">${L('Add', '追加')}</button>`)).join('')}</ul>`).join('')}</details>` : ''}
+  </section></div>`;
+}
+
+function vVS() {
+  const v = Y().vs, r = runVS();
+  const set = `<section class="card set"><h2>${L('Who takes part', 'VSに出るグループ')}</h2><div class="chips">${groups.map(g => {
+    const n = vsSongs(g.slug).length;
+    return `<button class="chip" data-a="vsgroup" data-id="${esc(g.slug)}" aria-pressed="${!!n && !v.off.includes(g.slug)}" ${n ? '' : 'disabled'}>${gi(g.slug)}${esc(g.name)} ${n}</button>`;
+  }).join('')}</div><div class="under"><b class="small">${L('Songs per group', '各グループの上位')}</b>${seg('vsper', [1, 3, 5, 10, 0].map(n => [n, n || L('All', '全部')]), v.per || 0, L('Songs per group', '各グループの上位'))}<span class="muted small">${L(`${r.total} songs in VS`, `VSに出るのは${r.total}曲`)}</span></div>
+    <div class="under"><b class="small">${L('Decide up to', '何位まで決める？')}</b>${seg('vsn', [5, 10, 20, 30, 40].map(n => [n, n]), v.n, L('Length', '何位まで'))}</div></section>`;
+  const undo = `<button class="btn" data-a="undo" ${r.last < 0 ? 'disabled' : ''}>${icon('rotate-left')}${L('Undo', '1つ戻す')}</button>`;
+  if (r.lanes < 2) return `${h1(L(`${yearName()} VS`, yearName() + 'のVS'))}<div class="card blank" style="margin-top:14px"><h2>${L('Rank songs in two groups or more first', '先に2組以上の順位をつけてください')}</h2>
+    <p>${L('VS uses each group\'s ranking.', 'VSは、各グループの順位を使って進めます。')}</p><button class="btn main" data-a="view" data-id="rank">${L('Rank songs', '順位をつける')}</button></div>${set}`;
+  const list = r.placed.map((id, i) => row(byId[id], i, gn(byId[id].g), r.ask ? '' : playBtn(byId[id]))).join('');
+  if (!r.ask) return `${h1(L(`${yearName()} top ${r.size}`, `${yearName()}の推し曲トップ${r.size}`))}
+    <div class="done" style="margin-bottom:14px"><button class="btn main" data-a="toshare">${icon('image')}${L('Save as an image', '画像で保存')}</button>${undo}<button class="btn" data-a="restart">${L('Start over', '最初からやり直す')}</button></div>
+    <div class="card" style="padding:8px 16px;max-width:820px"><ol>${list}</ol></div>${set}`;
+  const sideOf = (id, c) => { const s = byId[id]; return `<div class="side ${c}" style="--gc:${G[s.g].color}"><button class="pick" data-a="pick" data-id="${id}">${jacket(s)}
+      <span class="gn">${gi(s.g, 's')}${esc(gName(s.g))} ${L('no. ' + (rankOf(s.g).indexOf(id) + 1), rankOf(s.g).indexOf(id) + 1 + '位')}</span><span class="tt">${esc(s.t)}</span><span class="go">${L('This one', 'こっち')}</span></button>
+      ${s.p ? `<button class="play" data-a="play" data-id="${id}" aria-label="${esc(L('Preview ' + s.t, s.t + 'を試聴'))}">${icon(playing === id ? 'pause' : 'play')}${playing === id ? L('Pause', '停止') : L('Preview', '試聴')}</button>` : `<span class="play small">${L('No preview', '試聴なし')}</span>`}</div>`; };
+  const at = r.placed.length + 1;
+  return `${h1(L(`Which do you like more? Deciding no. ${at}`, `どっちが好き？（${at}位を決めています）`))}
+  <div class="vs"><div><div class="arena card">${sideOf(r.ask[0], 'l')}${sideOf(r.ask[1], 'r')}<div class="mark" aria-hidden="true">VS</div></div>
+    <div class="under">${undo}<span class="muted small">${L('The left and right arrow keys work too.', 'キーボードの左右キーでも選べます。')}</span></div>${set}</div>
+    <section class="card sofar" tabindex="0" aria-label="${L('Decided so far', 'ここまでの順位')}"><h2>${L(`Decided: ${at - 1} of ${r.size}`, `ここまでの順位：${at - 1} / ${r.size}`)}</h2><div class="bar"><i style="width:${(at - 1) / r.size * 100}%"></i></div>
+      ${list ? `<ol>${list}</ol>` : `<p class="muted small">${L('Your number 1 shows up here first.', '1位が決まると、ここに並びます。')}</p>`}</section></div>`;
+}
+
+function shareData() {
+  const o = S.share, vs = runVS().placed, srcs = [];
+  if (vs.length) srcs.push(['vs', L('All groups (VS result)', '全グループ（VSの結果）'), vs]);
+  for (const g of groups) { const r = rankOf(g.slug); if (r.length) srcs.push([g.slug, g.name, r]); }
+  const src = srcs.find(x => x[0] === o.src) || srcs[0];
+  if (!src) return null;
+  const list = src[2].slice(0, o.n).map(id => byId[id]), vsList = src[0] === 'vs';
+  const dflt = `${vsList ? '' : src[1] + ' '}推し曲トップ${list.length}`;
+  return {srcs, src, list, vs: vsList, title: o.title || dflt, dflt, total: src[2].length};
+}
+// Ten songs an image, or everything on one. X takes four images a post, so 40 songs fit.
+const paged = d => S.share.pages !== 'one' && d.list.length > 10;
+const pageCount = d => paged(d) ? Math.ceil(d.list.length / 10) : 1;
+const weight = t => [...t].reduce((n, c) => { const p = c.codePointAt(0); return n + (p <= 4351 || (p >= 8192 && p <= 8205) || (p >= 8208 && p <= 8223) ? 1 : 2); }, 0);
+function postText(d) {
+  let out = (S.year === 'all' ? '' : S.year + '年 ') + d.title + '\n';
+  for (const [i, s] of d.list.entries()) {
+    const line = `\n${i + 1}. ${s.t}${d.vs ? ' / ' + gName(s.g) : ''}`;
+    if (weight(out + line) > 280) break;
+    out += line;
+  }
+  return out;
+}
+function vShare() {
+  const d = shareData(), o = S.share, h = h1(L('Save as an image', '画像で保存'));
+  if (!d) return `${h}<div class="card blank" style="margin-top:14px"><h2>${L('No ranking for ' + yearName() + ' yet', yearName() + 'の順位がまだありません')}</h2><p>${L('Rank one group and you can save it as an image here.', '1組でも順位をつけると、ここで画像にできます。')}</p><button class="btn main" data-a="view" data-id="rank">${L('Rank songs', '順位をつける')}</button></div>`;
+  const f = (label, html) => `<div class="field"><span class="lb">${label}</span>${html}</div>`;
+  return `${h}<div class="share"><div class="card prev"><div class="${paged(d) ? 'pages' : ''}">${Array.from({length: pageCount(d)}, (_, p) => `<canvas ${p ? '' : 'id="card"'} role="img" aria-label="${esc(d.title + ': ' + d.list.map((s, i) => `${i + 1} ${s.t}`).slice(paged(d) ? p * 10 : 0, paged(d) ? p * 10 + 10 : 40).join(', '))}"></canvas>`).join('')}</div><p class="cap" id="cap"></p></div>
+  <div class="card pane">
+    <div class="field"><label for="src">${L('Ranking', '順位')}</label><select id="src" data-c="src">${d.srcs.map(x => `<option value="${esc(x[0])}" ${x === d.src ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select></div>
+    ${f(L('Songs', '何位まで'), seg('sn', [3, 5, 10, 20, 30, 40].map(n => [n, n]), o.n, L('Songs', '何位まで')) + (d.total < o.n ? `<p class="small muted" style="margin-top:4px">${L(`Only ${d.total} ranked so far.`, `順位がついているのは${d.total}曲です。`)}</p>` : ''))}
+    ${d.list.length > 10 ? f(L('Images', '枚数'), seg('pages', [['ten', L(`10 songs each (${Math.ceil(d.list.length / 10)})`, `10曲ずつ（${Math.ceil(d.list.length / 10)}枚）`)], ['one', L('All on one', '1枚にまとめる')]], paged(d) ? 'ten' : 'one', L('Images', '枚数'))) : ''}
+    ${f(L('Shape', 'サイズ'), seg('size', [['post', L('Post', '投稿用')], ['story', L('Story', 'ストーリー用')]], o.size, L('Shape', 'サイズ')))}
+    ${f(L('Theme', 'テーマ'), seg('theme', [['dark', L('Dark', 'ダーク')], ['light', L('Light', 'ライト')]], o.theme, L('Theme', 'テーマ')))}
+    <div class="field"><label for="title">${L('Title', 'タイトル')}</label><input type="text" id="title" data-i="title" maxlength="40" value="${esc(o.title || '')}" placeholder="${esc(d.dflt)}"></div>
+    <div class="field"><label for="name">${L('Name (optional)', '名前（任意）')}</label><input type="text" id="name" data-i="name" maxlength="30" value="${esc(o.name)}" placeholder="@yourname"></div>
+    <div class="field"><button class="btn main" data-a="png">${icon('download')}${L('Save', '保存')}</button></div>
+    <div class="field"><label for="post">${L('Post text', '投稿文')}</label><textarea id="post" rows="8" data-i="post">${esc(postText(d))}</textarea>
+      <div class="under" style="margin-top:6px"><button class="btn" data-a="copy">${icon('copy')}${L('Copy', 'コピー')}</button><span id="cnt" class="cnt small muted"></span></div></div>
+  </div></div>`;
+}
+
+/* ---------- share image: the preview is the exported file. ---------- */
+const imgCache = {};
+const load = src => !D.images[src] ? null : imgCache[src] ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = D.images[src]; });
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return c[0] * .2126 + c[1] * .7152 + c[2] * .0722; };
+// The group's colour, moved toward the ink until the name reads at 4.5:1 on the box.
+const mix = (a, t, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(t.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+function legible(h, box, dark) {
+  for (let k = 0; k <= 1; k += .1) { const c = mix(h, dark ? '#ffffff' : '#000000', k), a = lum(c), b = lum(box); if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) >= 4.5) return c; }
+  return dark ? '#ffffff' : '#000000';
+}
+let drawNo = 0;
+async function draw() {
+  const d = shareData(); if (!$('#card') || !d) return;
+  const no = ++drawNo, dark = S.share.theme === 'dark', story = S.share.size === 'story';
+  const ims = await Promise.all(d.list.map(s => load(s.j)));
+  const icons = Object.fromEntries(await Promise.all(groups.map(async g => [g.slug, await load(g.img)])));
+  // A canvas does not wait for web fonts by itself. Offline, the system font is used.
+  const words = d.title + S.share.name + '全期間年位〜ほか組…0123456789' + d.list.map(s => s.t + gName(s.g)).join('');
+  await Promise.race([Promise.all([700, 800].map(w => document.fonts.load(`${w} 20px "M PLUS Rounded 1c"`, words))).catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+  if (no !== drawNo) return;
+  const cvs = [...document.querySelectorAll('.prev canvas')], many = cvs.length > 1;
+  cvs.forEach((cv, p) => paint(cv, p));
+  $('#cap').textContent = `${cvs[0].width} × ${cvs[0].height}px` + (many ? L(`, ${cvs.length} images`, `、${cvs.length}枚`) : '');
+
+  function paint(cv, page) {
+  const n = many ? 10 : d.list.length;   // the first image; the others are plain lists
+  const C = dark ? {bg:'#15122b', box:'#1e1940', line:'#2f2958', ink:'#f4f1ff', sub:'#a9a3c9', accent:'#7ce8c8', on:'#15122b', tab:'#2f2958', ti:'#f4f1ff'}
+                 : {bg:'#f3f0fc', box:'#ffffff', line:'#ddd7f0', ink:'#1e1940', sub:'#6a6390', accent:'#0c7a63', on:'#ffffff', tab:'#1e1940', ti:'#ffffff'};
+  const W = 1080, M = 48, IW = W - 2 * M, GAP = 16, x = cv.getContext('2d');
+  const F = '"M PLUS Rounded 1c","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif';
+  const font = (w, s) => x.font = `${w} ${s}px ${F}`;
+  const clip = (t, w) => { if (x.measureText(t).width <= w) return t; const c = [...t]; while (c.length && x.measureText(c.join('') + '…').width > w) c.pop(); return c.join('') + '…'; };
+  const text = (t, px, py, w, s, col, o = {}) => { let z = s; for (font(o.w || 800, z); z > (o.min || s * .72) && x.measureText(t).width > w; font(o.w || 800, --z)); x.textAlign = o.a || 'left'; x.fillStyle = col; t = clip(t, w); x.fillText(t, px, py); return x.measureText(t).width; };
+  const lines = (t, w, s, max) => { font(800, s * .75); if (x.measureText(t).width <= w) return [t]; font(800, s); const out = ['']; for (const p of t.match(/[!-~]+\s*|[^!-~][、。！？」』）…ー〜]*/gu) || []) { if (out.at(-1) && x.measureText(out.at(-1) + p.trimEnd()).width > w) out.push(''); out[out.length - 1] += p; } if (out.length > max) { out[max - 1] = clip(out.slice(max - 1).join(''), w - s); out.length = max; } return out.map(l => l.trim()); };
+  const rr = (px, py, w, h, r) => { x.beginPath(); x.roundRect(px, py, w, h, r); };
+  const box = (px, py, w, h, r = 20, edge = C.line, fill = C.box) => { rr(px, py, w, h, r); x.fillStyle = fill; x.fill(); x.lineWidth = 2; x.strokeStyle = edge; x.stroke(); };
+  const art = (i, px, py, z, r) => { x.save(); rr(px, py, z, z, r); x.clip(); const im = ims[i]; if (im) { const k = Math.min(im.width, im.height); x.drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, px, py, z, z); } else { x.fillStyle = C.line; x.fillRect(px, py, z, z); text(d.list[i].t[0], px + z / 2, py + z / 2, z, z / 2, C.sub, {a:'center'}); } x.restore(); };
+  const badge = (slug, cx, cy, r) => { const g = G[slug]; x.beginPath(); x.arc(cx, cy, r + Math.max(2, r * .16), 0, 7); x.fillStyle = g.color; x.fill(); x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fill(); if (icons[slug]) x.drawImage(icons[slug], cx - r, cy - r, 2 * r, 2 * r); x.restore(); };
+  const tint = s => d.vs ? mix(C.box, G[s.g].color, dark ? .18 : .1) : C.box, rim = s => mix(C.line, G[s.g].color, .6);
+  const who = (s, px, cy, w, z, on = C.box) => { badge(s.g, px + z * .6, cy, z * .5); text(gName(s.g), px + z * 1.55, cy, w - z * 1.55, z, legible(G[s.g].color, on, dark), {w:700}); };
+
+  const num = (k, px, py, r) => { rr(px, py, r * 2, r * 2, r * .5); x.fillStyle = k === 1 ? C.accent : C.tab; x.fill(); text(String(k), px + r, py + r + 1, r * 1.7, r * 1.3, k === 1 ? C.on : C.ti, {a:'center'}); };
+
+  // How much room everything takes, then the canvas height.
+  const big = n <= 10, m = Math.max(0, n - 3), headH = 176, foot = 52, tally = d.vs && !big ? 60 : 0;
+  const cap = story ? 120 : 100, min = headH + GAP * 2 + foot + (tally ? tally + GAP : 0);
+  let cols = m > 5 ? 2 : 1, H = story ? 1920 : 1350, P = big ? 520 : 296;
+  const top = story ? 90 : 0, low = story ? 130 : 0;
+  const roomFor = () => H - top - low - min - P - (m ? GAP + 20 : 0);
+  if (m && roomFor() / Math.ceil(m / cols) < 58) cols = 3;
+  const rows = Math.ceil(m / cols);
+  if (!story && big) H = Math.min(1350, min + P + (m ? GAP + 20 + rows * cap : 0));
+  const rh = m ? Math.min(cap, roomFor() / rows) : 0;
+  let spare = H - top - low - min - P - (m ? GAP + 20 + rows * rh : 0);
+  if (spare > 0) { const add = Math.min(spare, big ? 200 : 110); P += add; spare -= add; }
+  cv.width = W; cv.height = H; cv.className = story ? 'tall' : '';
+  x.textBaseline = 'middle'; x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+
+  // Header
+  const name = S.share.name.trim(), rw = name ? 300 : 0;
+  let hx = M;
+  if (!d.vs) { badge(d.src[0], M + 50, top + 84, 46); hx = M + 124; }
+  text((S.year === 'all' ? '全期間' : `${S.year}年`) + (many ? `　${page * 10 + 1}〜${Math.min(page * 10 + 10, d.list.length)}位` : ''), hx, top + 50, 600, 25, C.accent);
+  text(d.title, hx, top + 108, W - hx - M - rw, 54, C.ink, {min:28});
+  if (name) text(name, W - M, top + 112, rw - 20, 27, C.sub, {a:'right', w:700});
+  let y = top + headH + GAP + 4 + (story ? spare / 3 : 0);
+
+  // 11 and below, on their own images
+  if (page) {
+    const part = d.list.slice(page * 10, page * 10 + 10), nc = part.length > 5 ? 2 : 1, y0 = top + headH + GAP + 4;
+    const cw = (IW - (nc - 1) * GAP) / nc, ch = (H - low - foot - y0 - 4 * GAP) / 5;
+    part.forEach((s, k) => {
+      const i = page * 10 + k, px = M + Math.floor(k / 5) * (cw + GAP), py = y0 + k % 5 * (ch + GAP), z = Math.min(ch - 28, cw * .42), tx = px + 14 + z + 18, tw = cw - z - 48;
+      const l = lines(s.t, tw, 27, 3), y1 = py + ch / 2 - (l.length * 35 + 30) / 2 + 17;
+      box(px, py, cw, ch, 20, rim(s), tint(s)); art(i, px + 14, py + (ch - z) / 2, z, 12); num(i + 1, px + 20, py + (ch - z) / 2 + 6, 22);
+      l.forEach((t, q) => text(t, tx, y1 + q * 35, tw, 27, C.ink));
+      if (d.vs) who(s, tx, y1 + l.length * 35 + 2, tw, 20, tint(s)); else text(date(s), tx, y1 + l.length * 35 + 2, tw, 19, C.sub, {w:700});
+    });
+    return;
+  }
+
+  // Songs per group
+  const by = Object.entries(d.list.reduce((o, s) => (o[s.g] = (o[s.g] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
+  if (tally) {
+    const w = IW / Math.max(by.length, 6);
+    by.forEach(([g, k], i) => { const px = M + i * w, slim = w < 100; rr(px, y, w - 8, tally, tally / 2); x.fillStyle = C.box; x.fill(); x.lineWidth = 2; x.strokeStyle = G[g].color; x.stroke();
+      const r = slim ? 14 : 18; badge(g, px + (slim ? 21 : 30), y + tally / 2, r); text(String(k), px + (slim ? 43 : 60), y + tally / 2, w - (slim ? 50 : 72), slim ? 24 : 27, C.ink); });
+    y += tally + GAP;
+  }
+
+  // 1, 2, 3
+  const W1 = n === 1 ? IW : big ? 540 : 520, RX = M + W1 + GAP, RW = IW - W1 - GAP, s1 = d.list[0];
+  box(M, y, W1, P, 24, rim(s1), tint(s1));
+  if (big) {
+    const z = Math.min(W1 - 40, P - 158), px = M + (W1 - z) / 2, l = lines(s1.t, W1 - 48, 36, 1);
+    art(0, px, y + 20, z, 16); num(1, px + 12, y + 32, 36);
+    text(l[0], M + W1 / 2, y + z + 58, W1 - 40, 38, C.ink, {a:'center'});
+    if (d.vs) { font(700, 25); const tw = Math.min(W1 - 100, x.measureText(gName(s1.g)).width + 39); who(s1, M + (W1 - tw) / 2, y + z + 108, tw + 6, 25, tint(s1)); } else text(date(s1), M + W1 / 2, y + z + 106, W1, 24, C.sub, {a:'center', w:700});
+  } else {
+    const z = Math.min(P - 36, 290), l = lines(s1.t, W1 - z - 54, 34, 3), tx = M + 18 + z + 20, y1 = y + P / 2 - (l.length * 44 + 40) / 2 + 22;
+    art(0, M + 18, y + (P - z) / 2, z, 16); num(1, M + 28, y + (P - z) / 2 + 10, 30);
+    l.forEach((t, i) => text(t, tx, y1 + i * 44, W1 - z - 54, 34, C.ink));
+    if (d.vs) who(s1, tx, y1 + l.length * 44 + 4, W1 - z - 54, 22, tint(s1)); else text(date(s1), tx, y1 + l.length * 44 + 4, W1 - z - 54, 21, C.sub, {w:700});
+  }
+  const split = big && d.vs && by.length > 1 && n > 3, two = Math.min(2, n - 1), dh = split ? 190 : 0;
+  const bh = two ? (P - (two - 1) * GAP - (split ? dh + GAP : 0)) / two : 0;
+  for (let i = 1; i <= two; i++) {
+    const by0 = y + (i - 1) * (bh + GAP), z = Math.min(bh - 28, RW * .42), s = d.list[i], l = lines(s.t, RW - z - 46, big ? 26 : 24, 2), tx = RX + 14 + z + 18, y1 = by0 + bh / 2 - (l.length * 34 + 30) / 2 + 17;
+    box(RX, by0, RW, bh, 20, rim(s), tint(s)); art(i, RX + 14, by0 + (bh - z) / 2, z, 12); num(i + 1, RX + 20, by0 + (bh - z) / 2 + 6, 19);
+    l.forEach((t, k) => text(t, tx, y1 + k * 34, RW - z - 46, big ? 26 : 24, C.ink));
+    if (d.vs) who(s, tx, y1 + l.length * 34 + 2, RW - z - 46, 19, tint(s)); else text(date(s), tx, y1 + l.length * 34 + 2, RW - z - 46, 18, C.sub, {w:700});
+  }
+  if (split) {   // songs per group, as one bar
+    const dy = y + P - dh, bw = RW - 36; let bx = RX + 18; box(RX, dy, RW, dh); x.save(); rr(bx, dy + 20, bw, 30, 10); x.clip();
+    by.forEach(([g, k], i) => { const w = bw * k / d.list.length; x.fillStyle = G[g].color; x.fillRect(bx, dy + 20, w - (i < by.length - 1 ? 4 : 0), 30); bx += w; }); x.restore();
+    const show = by.slice(0, by.length > 6 ? 5 : 6), col = bw / 2;
+    show.forEach(([g, k], i) => { const px = RX + 18 + (i % 2) * col, py = dy + 80 + (i >> 1) * 36, w = col - (i % 2 ? 0 : 14); badge(g, px + 13, py, 11); text(gName(g), px + 34, py, w - 60, 18, C.ink, {w:700, min:11}); text(String(k), px + w, py, 26, 20, C.ink, {a:'right'}); });
+    if (by.length > 6) text(`ほか${by.length - 5}組`, RX + 18 + col + 34, dy + 152, col - 40, 18, C.sub, {w:700});
+  }
+  y += P + GAP;
+
+  // 4 and below
+  if (m) {
+    box(M, y, IW, rows * rh + 20);
+    const cw = (IW - 24) / cols;
+    for (let i = 3; i < n; i++) {
+      const c = Math.floor((i - 3) / rows), k = (i - 3) % rows, px = M + 12 + c * cw, cy = y + 10 + k * rh + rh / 2, s = d.list[i];
+      const nw = cols === 3 ? 42 : 58, z = rh - (rh > 70 ? 16 : 8), fs = Math.min(cols === 3 ? 21 : 26, rh * .36), tx = px + nw + z + 12, tw = cw - nw - z - 24;
+      if (k) { x.fillStyle = C.line; x.fillRect(px + 6, cy - rh / 2, cw - 12, 1.5); }
+      text(String(i + 1), px + nw / 2, cy + 1, nw, Math.min(28, rh * .42), C.ink, {a:'center'});
+      art(i, px + nw, cy - z / 2, z, z * .16);
+      if (d.vs) { text(s.t, tx, cy - rh * .18, tw, fs, C.ink, {min: fs * .6}); who(s, tx, cy + rh * .22, tw, Math.max(14, fs * .7)); }
+      else text(s.t, tx, cy, tw, fs, C.ink);
+    }
+  }
+  }
+}
+function count() { const t = $('#post'), c = $('#cnt'); if (!t) return; const n = weight(t.value); c.textContent = L(`X: ${n} of 280`, `X：${n} / 280`) + (n > 280 ? L(', too long', '（長すぎます）') : ''); c.classList.toggle('bad', n > 280); }
+
+/* ---------- render ---------- */
+const open = {};
+let playing = null, drag = null, busy = false;
+const audio = new Audio();
+audio.onended = () => { playing = null; render(); };
+audio.onerror = () => { if (playing) { playing = null; toast(L('That preview did not load. Check your connection.', '試聴を読み込めませんでした。接続を確認してください。')); render(); } };
+const stop = () => { playing = null; audio.pause(); };
+let tt; function toast(m) { $('#toast').textContent = m; clearTimeout(tt); tt = setTimeout(() => $('#toast').textContent = '', 3500); }
+
+async function savePng() {
+  await draw();
+  const cvs = [...document.querySelectorAll('.prev canvas')];
+  for (const [i, cv] of cvs.entries()) {
+    const l = document.createElement('a'); l.href = URL.createObjectURL(await new Promise(r => cv.toBlob(r)));
+    l.download = `kyokusen-${S.year}${cvs.length > 1 ? '-' + (i + 1) : ''}.png`; l.click();
+    setTimeout(() => URL.revokeObjectURL(l.href), 5000);
+    if (i < cvs.length - 1) await new Promise(r => setTimeout(r, 300));   // browsers drop downloads fired together
+  }
+  toast(cvs.length > 1 ? L(`${cvs.length} images saved`, `画像を${cvs.length}枚保存しました`) : L('Image saved', '画像を保存しました'));
+}
+function render() {
+  if (!D) { $('#app').innerHTML = '<div class="blank"><h2>mock-data.js is missing</h2><p>The song data and jackets are not in the repo. Put mock-data.js next to this file and reload.</p></div>'; return; }
+  const f = document.activeElement, fk = f?.dataset?.a ? `[data-a="${f.dataset.a}"][data-id="${CSS.escape(f.dataset.id || '')}"]` : f?.dataset?.c ? `[data-c="${f.dataset.c}"][value="${CSS.escape(f.value)}"],#${f.id || 'none'}` : null;
+  document.documentElement.lang = S.lang;
+  const listTop = $('.groups ul')?.scrollTop;
+  $('#note').innerHTML = `<span>${L(`Mock. Songs updated ${D.scanned}. The first order is release date, not a ranking.`, `モックです。曲は${D.scanned.replaceAll('-', '/')}時点、最初の並びは仮の発売順です。`)}</span>
+    <button data-a="empty">${L('Empty it', '空にする')}</button><button data-a="fill">${L('Sample', '仮の順位を入れる')}</button><button data-a="random">${L('Finish VS at random', 'VSをランダムで終わらせる')}</button>`;
+  $('#top').innerHTML = `<div class="brand">キョクセン</div><nav aria-label="${L('Main', 'メニュー')}">${[['rank', 'list-ol', L('Rank', '順位')], ['vs', 'music', 'VS'], ['share', 'image', L('Image', '画像')]].map(([v, i, t]) => `<button data-a="view" data-id="${v}" ${S.view === v ? 'aria-current="page"' : ''}>${icon(i)}${t}</button>`).join('')}</nav>
+    <div class="right"><label class="small" for="year">${L('Released', '発売年')}</label><select id="year" data-c="year">${[...years, 'all'].map(y => `<option value="${y}" ${y === S.year ? 'selected' : ''}>${y === 'all' ? L('All years', '全期間') : L(y, y + '年')}</option>`).join('')}</select>
+    <button class="lang" data-a="lang" lang="${S.lang === 'ja' ? 'en' : 'ja'}">${S.lang === 'ja' ? 'EN' : '日本語'}</button></div>`;
+  $('#app').innerHTML = {rank: vRank, vs: vVS, share: vShare}[S.view]();
+  const cur = $('.groups [aria-current]'); if (cur) { const u = cur.closest('ul'); u.scrollLeft = cur.offsetLeft - u.offsetLeft - 40; if (listTop) u.scrollTop = listTop; }
+  if (S.view === 'share') { draw(); count(); }
+  if (fk) document.querySelector(fk)?.focus({preventScroll: true});
+  save();
+}
+
+/* ---------- actions ---------- */
+const setRank = (g, l) => { Y().rank[g] = l; };
+const move = (id, to) => { const l = rankOf(S.group), i = l.indexOf(id); l.splice(i, 1); l.splice(to, 0, id); setRank(S.group, l); };
+// The group list keeps its own order; groups that are not in it yet go last.
+const sortGroups = () => { const at = g => { const i = (S.order || []).indexOf(g.slug); return i < 0 ? 1e6 : i; }; groups.sort((a, b) => at(a) - at(b)); };
+const moveGroup = (slug, to) => { const l = groups.map(g => g.slug); l.splice(l.indexOf(slug), 1); l.splice(to, 0, slug); S.order = l; sortGroups(); };
+const A = {
+  view: v => { S.view = v; stop(); scrollTo(0, 0); },
+  lang: () => S.lang = S.lang === 'ja' ? 'en' : 'ja',
+  group: g => { S.group = g; stop(); },
+  allyears: () => S.year = 'all',
+  add: id => setRank(S.group, [...rankOf(S.group), id]),
+  unrank: id => setRank(S.group, rankOf(S.group).filter(x => x !== id)),
+  up: id => move(id, rankOf(S.group).indexOf(id) - 1),
+  down: id => move(id, rankOf(S.group).indexOf(id) + 1),
+  clear: () => { if (confirm(L('Clear this group\'s ranking?', 'このグループの順位を消しますか？'))) setRank(S.group, []); },
+  out: id => { S.over[id] = 'out'; for (const y of Object.values(S.by)) for (const g in y.rank) y.rank[g] = y.rank[g].filter(x => x !== id); toast(L('Left out', '外しました')); },
+  in: id => { S.over[id] = 'in'; toast(L('Added to the unranked songs', '「まだ順位なし」に追加しました')); },
+  inall: k => inYear(S.group).filter(s => isOut(s.id) && kindOf(s.id) === k).forEach(s => S.over[s.id] = 'in'),
+  vsb: id => S.vsOn[id] = !inVS(id),
+  vsgroup: g => { const o = Y().vs; o.off = o.off.includes(g) ? o.off.filter(x => x !== g) : [...o.off, g]; },
+  theme: t => S.share.theme = t,
+  play: id => { if (playing === id) return stop(); playing = id; audio.src = byId[id].p; audio.play().catch(() => {}); },
+  vsn: n => Y().vs.n = +n,
+  vsper: n => Y().vs.per = +n,
+  undo: () => { const i = runVS().last; if (i >= 0) Y().vs.answers.splice(i, 1); },
+  restart: () => { if (confirm(L('Start VS over? Your picks are cleared.', 'VSを最初からやり直しますか？選んだ結果は消えます。'))) Y().vs.answers = []; },
+  toshare: () => { S.share.src = 'vs'; S.share.n = [3, 5, 10, 20, 30, 40].find(n => n >= runVS().size) || 40; A.view('share'); },
+  sn: n => S.share.n = +n,
+  pages: v => S.share.pages = v,
+  size: v => S.share.size = v,
+  empty: () => { const l = S.lang; S = fresh(); S.lang = l; sortGroups(); stop(); },
+  fill: () => { const l = S.lang; S = fresh(); S.lang = l; sample(); sortGroups(); stop(); },
+  random: () => { let r; while ((r = runVS()).ask) Y().vs.answers.push(Math.random() < .5 ? r.ask : [...r.ask].reverse()); S.view = 'vs'; stop(); },
+};
+function pick(id) {
+  const {ask} = runVS(); if (busy || !ask || !ask.includes(id)) return;
+  busy = true; stop();
+  document.querySelectorAll('.side').forEach((el, i) => el.classList.toggle('lost', ask[i] !== id));
+  setTimeout(() => { Y().vs.answers.push([id, ask.find(x => x !== id)]); busy = false; document.activeElement?.blur(); render(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 180);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a === 'pick') return pick(b.dataset.id);
+  if (a === 'addgroup') return addGroup();
+  if (a === 'png') return savePng();
+  if (a === 'copy') { const t = $('#post'); return navigator.clipboard.writeText(t.value).catch(() => { t.select(); document.execCommand('copy'); }).then(() => toast(L('Text copied', 'コピーしました'))); }
+  if (A[a]) { A[a](b.dataset.id); render(); }
+});
+document.addEventListener('change', e => {
+  const c = e.target.dataset.c; if (!c) return; const v = e.target.value;
+  if (c === 'year') { S.year = v; stop(); }
+  if (c === 'src') S.share.src = v;
+  render();
+});
+document.addEventListener('input', e => {
+  const i = e.target.dataset.i; if (!i) return;
+  if (i !== 'post') { S.share[i] = e.target.value; $('#post').value = postText(shareData()); draw(); save(); }
+  count();
+});
+document.addEventListener('keydown', e => {
+  const g = e.altKey && e.target.closest?.('[data-a=group]'), step = {ArrowUp: -1, ArrowDown: 1}[e.key];
+  if (g && step) {
+    e.preventDefault();
+    const to = groups.findIndex(x => x.slug === g.dataset.id) + step;
+    if (to >= 0 && to < groups.length) { moveGroup(g.dataset.id, to); render(); document.activeElement.scrollIntoView({block: 'nearest'}); }
+    return;
+  }
+  if (S.view !== 'vs' || e.target.matches('input,select,textarea') || $('#dlg').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const i = {ArrowLeft: 0, ArrowRight: 1}[e.key], {ask} = runVS();
+  if (i != null && ask) { e.preventDefault(); pick(ask[i]); }
+});
+// Songs in a ranking and groups in the list are dragged the same way, each within its own list.
+const dropOn = e => { const r = e.target.closest?.('[data-drag]'); return drag && r && (r.dataset.list || '') === drag.list ? r : null; };
+const placeOf = id => drag.list ? groups.findIndex(g => g.slug === id) : rankOf(S.group).indexOf(id);
+const unmark = () => document.querySelectorAll('.over,.after').forEach(x => x.classList.remove('over', 'after'));
+document.addEventListener('dragstart', e => { const r = e.target.closest?.('[data-drag]'); if (!r) return; drag = {id: r.dataset.drag, list: r.dataset.list || ''}; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag.id); r.classList.add('drag'); });
+for (const t of ['dragenter', 'dragover']) document.addEventListener(t, e => { const r = dropOn(e); unmark(); if (r) { e.preventDefault(); r.classList.add(placeOf(r.dataset.drag) > placeOf(drag.id) ? 'after' : 'over'); } });
+document.addEventListener('drop', e => { const r = dropOn(e); if (!r) return; e.preventDefault(); (drag.list ? moveGroup : move)(drag.id, placeOf(r.dataset.drag)); drag = null; render(); });
+document.addEventListener('dragend', () => { drag = null; unmark(); document.querySelectorAll('.drag').forEach(x => x.classList.remove('drag')); });
+
+function addGroup() {
+  const d = $('#dlg');
+  d.innerHTML = `<form method="dialog"><h2>${L('Add a group', 'グループを追加')}</h2><label for="url" class="small">${L('Artist page link', 'アーティストページのリンク')}</label>
+    <input type="text" id="url" placeholder="https://"><p id="msg" class="small soft" role="status">${L('Paste the link and the songs are added.', 'リンクを貼ると、曲をまとめて追加します。')}</p>
+    <div><button class="btn" value="x" type="submit">${L('Cancel', 'キャンセル')}</button><button class="btn main" type="button" id="scan">${L('Add songs', '曲を追加')}</button></div></form>`;
+  d.showModal();
+  const go = () => $('#msg').textContent = /^https:\/\/\S+\.\S+/.test($('#url').value.trim())
+    ? L('This does not work in the mock yet.', 'モックではまだ使えません。')
+    : L('Paste the whole link, from https://', 'https:// から始まるリンクを貼ってください。');
+  $('#scan').onclick = go;
+  $('#url').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  $('#url').focus();
+}
+document.addEventListener('toggle', e => { if (e.target.dataset?.d) open[e.target.dataset.d] = e.target.open; }, true);
+sortGroups();
+render();
+</script>
+</body>
+</html>
