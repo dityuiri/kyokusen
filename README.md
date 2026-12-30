@@ -1,7 +1,7 @@
 # キョクセン (Kyokusen)
 
 曲選 (picking songs) + 曲戦 (song battle). Rank a year's songs inside each group (1, 2, 3...), put the groups
-against each other in VS, and save the result as images (up to 40 songs, on one image or ten songs each).
+against each other in VS, and save the result as images (up to 60 songs, on one image or split over up to four).
 
 ## Run it
 

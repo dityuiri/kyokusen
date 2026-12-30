@@ -12,5 +12,9 @@
   {"slug": "hibana", "name": "HIBANA", "color": "#f44336", "icon": "2108529618366115840/TkATNb3I", "apple": [1773244852], "page": "HBN_187"},
   {"slug": "dmrc", "name": "ドラマチックレコード", "color": "#9c27b0", "icon": "2007059398410293248/7gm5tbAQ", "apple": [], "page": "dramaticrecord"},
   {"slug": "inuwasi", "name": "INUWASI", "color": "#8bc34a", "icon": "2105107021687373824/hz67DWxG", "apple": [], "page": "INUWASI"},
-  {"slug": "orchestra", "name": "THE ORCHESTRA TOKYO", "color": "#607d8b", "icon": "1351398070563401730/lsOiinnB", "apple": [1550905739], "page": null}
+  {"slug": "orchestra", "name": "THE ORCHESTRA TOKYO", "color": "#607d8b", "icon": "1351398070563401730/lsOiinnB", "apple": [1550905739], "page": null},
+  {"slug": "tohkei", "name": "Tohkei", "color": "#03a9f4", "icon": "1901611475745243137/TTMR061m", "apple": [1711354259], "page": "Tohkei"},
+  {"slug": "festive", "name": "FES☆TIVE", "color": "#8bc34a", "icon": "1898423876721471488/zxeg8lQi", "apple": [1015819951], "page": "FESTIVE"},
+  {"slug": "devianth", "name": "Devil ANTHEM.", "color": "#795548", "icon": "2005576267660410880/ilCdvjY4", "apple": [1020556289], "page": "DevilANTHEM"},
+  {"slug": "appare", "name": "Appare!", "color": "#607d8b", "icon": "1739328319999692800/VwNK0j-c", "apple": [1523215336, 1186679381], "page": "Appare!"}
 ]

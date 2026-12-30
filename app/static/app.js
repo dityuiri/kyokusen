@@ -187,7 +187,7 @@ function vVS() {
     const n = vsSongs(g.slug).length;
     return `<button class="chip" data-a="vsgroup" data-id="${esc(g.slug)}" aria-pressed="${!!n && !v.off.includes(g.slug)}" ${n ? '' : 'disabled'}>${gi(g.slug)}${esc(g.name)} ${n}</button>`;
   }).join('')}</div><div class="under"><b class="small">${L('Songs per group', '各グループの上位')}</b>${seg('vsper', [1, 3, 5, 10, 0].map(n => [n, n || L('All', '全部')]), v.per || 0, L('Songs per group', '各グループの上位'))}<span class="muted small">${L(`${r.total} songs in VS`, `VSに出るのは${r.total}曲`)}</span></div>
-    <div class="under"><b class="small">${L('Decide up to', '何位まで決める？')}</b>${seg('vsn', [5, 10, 20, 30, 40].map(n => [n, n]), v.n, L('Length', '何位まで'))}</div></section>`;
+    <div class="under"><b class="small">${L('Decide up to', '何位まで決める？')}</b>${seg('vsn', [5, 10, 20, 30, 40, 60].map(n => [n, n]), v.n, L('Length', '何位まで'))}</div></section>`;
   const undo = `<button class="btn" data-a="undo" ${r.last < 0 ? 'disabled' : ''}>${icon('rotate-left')}${L('Undo', '1つ戻す')}</button>`;
   if (r.lanes < 2) return `${h1(L(`${yearName()} VS`, yearName() + 'のVS'))}<div class="card blank" style="margin-top:14px"><h2>${L('Rank songs in two groups or more first', '先に2組以上の順位をつけてください')}</h2>
     <p>${L('VS uses each group\'s ranking.', 'VSは、各グループの順位を使って進めます。')}</p><button class="btn main" data-a="view" data-id="rank">${L('Rank songs', '順位をつける')}</button></div>${set}`;
@@ -201,7 +201,7 @@ function vVS() {
   const at = r.placed.length + 1;
   return `${h1(L(`Which do you like more? Deciding no. ${at}`, `どっちが好き？（${at}位を決めています）`))}
   <div class="vs"><div><div class="arena card">${sideOf(r.ask[0], 'l')}${sideOf(r.ask[1], 'r')}<div class="mark" aria-hidden="true">VS</div></div>
-    <div class="under">${undo}<span class="muted small">${L('The left and right arrow keys work too.', 'キーボードの左右キーでも選べます。')}</span></div>${set}</div>
+    <div class="under">${undo}${v.answers.length ? `<button class="btn" data-a="restart">${L('Start over', '最初からやり直す')}</button>` : ''}<span class="muted small">${L('The left and right arrow keys work too.', 'キーボードの左右キーでも選べます。')}</span></div>${set}</div>
     <section class="card sofar" tabindex="0" aria-label="${L('Decided so far', 'ここまでの順位')}"><h2>${L(`Decided: ${at - 1} of ${r.size}`, `ここまでの順位：${at - 1} / ${r.size}`)}</h2><div class="bar"><i style="width:${(at - 1) / r.size * 100}%"></i></div>
       ${list ? `<ol>${list}</ol>` : `<p class="muted small">${L('Your number 1 shows up here first.', '1位が決まると、ここに並びます。')}</p>`}</section></div>`;
 }
@@ -216,9 +216,10 @@ function shareData() {
   const dflt = `${vsList ? '' : src[1] + ' '}推し曲トップ${list.length}`;
   return {srcs, src, list, vs: vsList, title: o.title || dflt, dflt, total: src[2].length};
 }
-// Ten songs an image, or everything on one. X takes four images a post, so 40 songs fit.
+// Ten songs an image (15 past 40 songs), or everything on one. X takes four images a post, so 60 songs still fit.
+const perPage = d => d.list.length > 40 ? 15 : 10;
 const paged = d => S.share.pages !== 'one' && d.list.length > 10;
-const pageCount = d => paged(d) ? Math.ceil(d.list.length / 10) : 1;
+const pageCount = d => paged(d) ? Math.ceil(d.list.length / perPage(d)) : 1;
 const weight = t => [...t].reduce((n, c) => { const p = c.codePointAt(0); return n + (p <= 4351 || (p >= 8192 && p <= 8205) || (p >= 8208 && p <= 8223) ? 1 : 2); }, 0);
 function postText(d) {
   let out = (S.year === 'all' ? '' : S.year + '年 ') + d.title + '\n';
@@ -233,11 +234,11 @@ function vShare() {
   const d = shareData(), o = S.share, h = h1(L('Save as an image', '画像で保存'));
   if (!d) return `${h}<div class="card blank" style="margin-top:14px"><h2>${L('No ranking for ' + yearName() + ' yet', yearName() + 'の順位がまだありません')}</h2><p>${L('Rank one group and you can save it as an image here.', '1組でも順位をつけると、ここで画像にできます。')}</p><button class="btn main" data-a="view" data-id="rank">${L('Rank songs', '順位をつける')}</button></div>`;
   const f = (label, html) => `<div class="field"><span class="lb">${label}</span>${html}</div>`;
-  return `${h}<div class="share"><div class="card prev"><div class="${paged(d) ? 'pages' : ''}">${Array.from({length: pageCount(d)}, (_, p) => `<canvas ${p ? '' : 'id="card"'} role="img" aria-label="${esc(d.title + ': ' + d.list.map((s, i) => `${i + 1} ${s.t}`).slice(paged(d) ? p * 10 : 0, paged(d) ? p * 10 + 10 : 40).join(', '))}"></canvas>`).join('')}</div><p class="cap" id="cap"></p></div>
+  return `${h}<div class="share"><div class="card prev"><div class="${paged(d) ? 'pages' : ''}">${Array.from({length: pageCount(d)}, (_, p) => `<canvas ${p ? '' : 'id="card"'} role="img" aria-label="${esc(d.title + ': ' + d.list.map((s, i) => `${i + 1} ${s.t}`).slice(paged(d) ? p * perPage(d) : 0, paged(d) ? (p + 1) * perPage(d) : 60).join(', '))}"></canvas>`).join('')}</div><p class="cap" id="cap"></p></div>
   <div class="card pane">
     <div class="field"><label for="src">${L('Ranking', '順位')}</label><select id="src" data-c="src">${d.srcs.map(x => `<option value="${esc(x[0])}" ${x === d.src ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select></div>
-    ${f(L('Songs', '何位まで'), seg('sn', [3, 5, 10, 20, 30, 40].map(n => [n, n]), o.n, L('Songs', '何位まで')) + (d.total < o.n ? `<p class="small muted" style="margin-top:4px">${L(`Only ${d.total} ranked so far.`, `順位がついているのは${d.total}曲です。`)}</p>` : ''))}
-    ${d.list.length > 10 ? f(L('Images', '枚数'), seg('pages', [['ten', L(`10 songs each (${Math.ceil(d.list.length / 10)})`, `10曲ずつ（${Math.ceil(d.list.length / 10)}枚）`)], ['one', L('All on one', '1枚にまとめる')]], paged(d) ? 'ten' : 'one', L('Images', '枚数'))) : ''}
+    ${f(L('Songs', '何位まで'), seg('sn', [3, 5, 10, 20, 30, 40, 60].map(n => [n, n]), o.n, L('Songs', '何位まで')) + (d.total < o.n ? `<p class="small muted" style="margin-top:4px">${L(`Only ${d.total} ranked so far.`, `順位がついているのは${d.total}曲です。`)}</p>` : ''))}
+    ${d.list.length > 10 ? f(L('Images', '枚数'), seg('pages', [['ten', L(`${perPage(d)} songs each (${Math.ceil(d.list.length / perPage(d))})`, `${perPage(d)}曲ずつ（${Math.ceil(d.list.length / perPage(d))}枚）`)], ['one', L('All on one', '1枚にまとめる')]], paged(d) ? 'ten' : 'one', L('Images', '枚数'))) : ''}
     ${f(L('Shape', 'サイズ'), seg('size', [['post', L('Post', '投稿用')], ['story', L('Story', 'ストーリー用')]], o.size, L('Shape', 'サイズ')))}
     ${f(L('Theme', 'テーマ'), seg('theme', [['dark', L('Dark', 'ダーク')], ['light', L('Light', 'ライト')]], o.theme, L('Theme', 'テーマ')))}
     <div class="field"><label for="title">${L('Title', 'タイトル')}</label><input type="text" id="title" data-i="title" maxlength="40" value="${esc(o.title || '')}" placeholder="${esc(d.dflt)}"></div>
@@ -273,7 +274,7 @@ async function draw() {
   $('#cap').textContent = `${cvs[0].width} × ${cvs[0].height}px` + (many ? L(`, ${cvs.length} images`, `、${cvs.length}枚`) : '');
 
   function paint(cv, page) {
-  const n = many ? 10 : d.list.length;   // the first image; the others are plain lists
+  const per = perPage(d), n = many ? per : d.list.length;   // the first image; the others are plain lists
   const C = dark ? {bg:'#15122b', box:'#1e1940', line:'#2f2958', ink:'#f4f1ff', sub:'#a9a3c9', accent:'#7ce8c8', on:'#15122b', tab:'#2f2958', ti:'#f4f1ff'}
                  : {bg:'#f3f0fc', box:'#ffffff', line:'#ddd7f0', ink:'#1e1940', sub:'#6a6390', accent:'#0c7a63', on:'#ffffff', tab:'#1e1940', ti:'#ffffff'};
   const W = 1080, M = 48, IW = W - 2 * M, GAP = 16, x = cv.getContext('2d');
@@ -292,7 +293,7 @@ async function draw() {
   const num = (k, px, py, r) => { rr(px, py, r * 2, r * 2, r * .5); x.fillStyle = k === 1 ? C.accent : C.tab; x.fill(); text(String(k), px + r, py + r + 1, r * 1.7, r * 1.3, k === 1 ? C.on : C.ti, {a:'center'}); };
 
   // How much room everything takes, then the canvas height.
-  const big = n <= 10, m = Math.max(0, n - 3), headH = 176, foot = 52, tally = d.vs && !big ? 60 : 0;
+  const big = n <= 10, m = Math.max(0, n - 3), headH = 176, foot = 52, tn = new Set(d.list.map(s => s.g)).size, tr = tn > 12 ? 2 : 1, tally = d.vs && !big ? tr * 60 + (tr - 1) * 8 : 0;
   const cap = story ? 120 : 100, min = headH + GAP * 2 + foot + (tally ? tally + GAP : 0);
   let cols = m > 5 ? 2 : 1, H = story ? 1920 : 1350, P = big ? 520 : 296;
   const top = story ? 90 : 0, low = story ? 130 : 0;
@@ -300,6 +301,7 @@ async function draw() {
   if (m && roomFor() / Math.ceil(m / cols) < 58) cols = 3;
   const rows = Math.ceil(m / cols);
   if (!story && big) H = Math.min(1350, min + P + (m ? GAP + 20 + rows * cap : 0));
+  if (!story && !big) H = Math.max(H, min + P + GAP + 20 + rows * 46);   // a long list gets a taller image, not tiny rows
   const rh = m ? Math.min(cap, roomFor() / rows) : 0;
   let spare = H - top - low - min - P - (m ? GAP + 20 + rows * rh : 0);
   if (spare > 0) { const add = Math.min(spare, big ? 200 : 110); P += add; spare -= add; }
@@ -310,18 +312,18 @@ async function draw() {
   const name = S.share.name.trim(), rw = name ? 300 : 0;
   let hx = M;
   if (!d.vs) { badge(d.src[0], M + 50, top + 84, 46); hx = M + 124; }
-  text((S.year === 'all' ? '全期間' : `${S.year}年`) + (many ? `　${page * 10 + 1}〜${Math.min(page * 10 + 10, d.list.length)}位` : ''), hx, top + 50, 600, 25, C.accent);
+  text((S.year === 'all' ? '全期間' : `${S.year}年`) + (many ? `　${page * per + 1}〜${Math.min(page * per + per, d.list.length)}位` : ''), hx, top + 50, 600, 25, C.accent);
   text(d.title, hx, top + 108, W - hx - M - rw, 54, C.ink, {min:28});
   if (name) text(name, W - M, top + 112, rw - 20, 27, C.sub, {a:'right', w:700});
   let y = top + headH + GAP + 4 + (story ? spare / 3 : 0);
 
-  // 11 and below, on their own images
+  // The images after the first
   if (page) {
-    const part = d.list.slice(page * 10, page * 10 + 10), nc = part.length > 5 ? 2 : 1, y0 = top + headH + GAP + 4;
-    const cw = (IW - (nc - 1) * GAP) / nc, ch = (H - low - foot - y0 - 4 * GAP) / 5;
+    const part = d.list.slice(page * per, page * per + per), nr = per > 10 ? 8 : 5, nc = part.length > nr ? 2 : 1, y0 = top + headH + GAP + 4;
+    const cw = (IW - (nc - 1) * GAP) / nc, ch = (H - low - foot - y0 - (nr - 1) * GAP) / nr;
     part.forEach((s, k) => {
-      const i = page * 10 + k, px = M + Math.floor(k / 5) * (cw + GAP), py = y0 + k % 5 * (ch + GAP), z = Math.min(ch - 28, cw * .42), tx = px + 14 + z + 18, tw = cw - z - 48;
-      const l = lines(s.t, tw, 27, 3), y1 = py + ch / 2 - (l.length * 35 + 30) / 2 + 17;
+      const i = page * per + k, px = M + Math.floor(k / nr) * (cw + GAP), py = y0 + k % nr * (ch + GAP), z = Math.min(ch - 28, cw * .42), tx = px + 14 + z + 18, tw = cw - z - 48;
+      const l = lines(s.t, tw, 27, per > 10 ? 2 : 3), y1 = py + ch / 2 - (l.length * 35 + 30) / 2 + 17;
       box(px, py, cw, ch, 20, rim(s), tint(s)); art(i, px + 14, py + (ch - z) / 2, z, 12); num(i + 1, px + 20, py + (ch - z) / 2 + 6, 22);
       l.forEach((t, q) => text(t, tx, y1 + q * 35, tw, 27, C.ink));
       if (d.vs) who(s, tx, y1 + l.length * 35 + 2, tw, 20, tint(s)); else text(date(s), tx, y1 + l.length * 35 + 2, tw, 19, C.sub, {w:700});
@@ -332,9 +334,9 @@ async function draw() {
   // Songs per group
   const by = Object.entries(d.list.reduce((o, s) => (o[s.g] = (o[s.g] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]);
   if (tally) {
-    const w = IW / Math.max(by.length, 6);
-    by.forEach(([g, k], i) => { const px = M + i * w, slim = w < 100; rr(px, y, w - 8, tally, tally / 2); x.fillStyle = C.box; x.fill(); x.lineWidth = 2; x.strokeStyle = G[g].color; x.stroke();
-      const r = slim ? 14 : 18; badge(g, px + (slim ? 21 : 30), y + tally / 2, r); text(String(k), px + (slim ? 43 : 60), y + tally / 2, w - (slim ? 50 : 72), slim ? 24 : 27, C.ink); });
+    const inRow = Math.ceil(by.length / tr), w = IW / Math.max(inRow, 6), y1 = y;
+    by.forEach(([g, k], i) => { const px = M + i % inRow * w, y = y1 + Math.floor(i / inRow) * 68, slim = w < 100; rr(px, y, w - 8, 60, 30); x.fillStyle = C.box; x.fill(); x.lineWidth = 2; x.strokeStyle = G[g].color; x.stroke();
+      const r = slim ? 14 : 18; badge(g, px + (slim ? 21 : 30), y + 30, r); text(String(k), px + (slim ? 43 : 60), y + 30, w - (slim ? 50 : 72), slim ? 24 : 27, C.ink); });
     y += tally + GAP;
   }
 
@@ -450,7 +452,7 @@ const A = {
   vsper: n => Y().vs.per = +n,
   undo: () => { const i = runVS().last; if (i >= 0) Y().vs.answers.splice(i, 1); },
   restart: () => { if (confirm(L('Start VS over? Your picks are cleared.', 'VSを最初からやり直しますか？選んだ結果は消えます。'))) Y().vs.answers = []; },
-  toshare: () => { S.share.src = 'vs'; S.share.n = [3, 5, 10, 20, 30, 40].find(n => n >= runVS().size) || 40; A.view('share'); },
+  toshare: () => { S.share.src = 'vs'; S.share.n = [3, 5, 10, 20, 30, 40, 60].find(n => n >= runVS().size) || 60; A.view('share'); },
   sn: n => S.share.n = +n,
   pages: v => S.share.pages = v,
   size: v => S.share.size = v,
